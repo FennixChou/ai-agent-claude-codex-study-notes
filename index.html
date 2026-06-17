@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Agent 教學影片深度研究報告 — Claude Code / GPT-Codex 工作流</title>
+<style>
+  :root{--ink:#1d2433;--accent:#6d28d9;--accent2:#0e7490;--soft:#ede9fe;--soft2:#cffafe;--line:#e2e1ea;--mut:#6b7280;--ok:#1a7f37;--warn:#b3261e;}
+  *{box-sizing:border-box;}
+  body{font-family:"Segoe UI","Microsoft JhengHei",sans-serif;color:var(--ink);margin:0;padding:0 16px 70px;background:#f7f7fb;line-height:1.7;}
+  header{max-width:1040px;margin:0 auto;padding:30px 0 8px;}
+  h1{font-size:1.6rem;margin:0 0 6px;color:var(--accent);line-height:1.3;}
+  .sub{color:var(--mut);font-size:.92rem;}
+  main{max-width:1040px;margin:0 auto;}
+  nav{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 16px;margin:16px 0;font-size:.88rem;}
+  nav a{color:var(--accent2);text-decoration:none;margin-right:14px;white-space:nowrap;display:inline-block;}
+  nav a:hover{text-decoration:underline;}
+  section{background:#fff;border:1px solid var(--line);border-radius:12px;margin:16px 0;padding:8px 20px 18px;}
+  h2{font-size:1.2rem;color:var(--accent);border-bottom:2px solid var(--soft);padding-bottom:7px;margin:18px 0 10px;}
+  h3{font-size:1rem;margin:15px 0 5px;color:#5b21b6;}
+  p,li{font-size:.92rem;}
+  .stats{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0;}
+  .stat{background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px 16px;flex:1 1 150px;}
+  .stat b{display:block;font-size:1.5rem;color:var(--accent);}
+  .stat span{font-size:.8rem;color:var(--mut);}
+  table{width:100%;border-collapse:collapse;font-size:.85rem;margin:8px 0 12px;}
+  th,td{border:1px solid var(--line);padding:6px 9px;text-align:left;vertical-align:top;}
+  th{background:var(--accent2);color:#fff;font-weight:600;}
+  tr:nth-child(even) td{background:#fafafe;}
+  a.vid{color:#0e7490;text-decoration:none;}
+  a.vid:hover{text-decoration:underline;}
+  .box{background:var(--soft);border-left:4px solid var(--accent);border-radius:0 8px 8px 0;padding:10px 14px;margin:12px 0;font-size:.9rem;}
+  .box2{background:var(--soft2);border-left:4px solid var(--accent2);border-radius:0 8px 8px 0;padding:10px 14px;margin:12px 0;font-size:.9rem;}
+  .tag{display:inline-block;background:var(--soft);color:var(--accent);border-radius:6px;padding:1px 8px;font-size:.76rem;margin:1px;}
+  code{background:#f1eefb;padding:1px 5px;border-radius:4px;font-size:.85em;}
+  .ep{color:var(--mut);font-weight:600;}
+  footer{max-width:1040px;margin:24px auto 0;color:var(--mut);font-size:.8rem;border-top:1px solid var(--line);padding-top:12px;}
+</style>
+</head>
+<body>
+<header>
+  <h1>AI Agent 教學影片深度研究報告<br>Claude Code · GPT-Codex · AI Agent 工作流全解析</h1>
+  <div class="sub">研究對象：3 個 YouTube 播放清單（教師向頻道「三師爸／Sensebar」）共 <b>32 部影片、31 部取得字幕深度研讀</b>　|　產出：賈維斯（6 路 subagent 平行抓字幕＋摘要）　|　日期 2026-06-17</div>
+</header>
+<main>
+
+  <div class="stats">
+    <div class="stat"><b>32</b><span>影片總數（31 部有字幕）</span></div>
+    <div class="stat"><b>3</b><span>系列：Claude 基本功 / AI Agent / GPT-Codex</span></div>
+    <div class="stat"><b>10+</b><span>串接工具（Code/Codex/NotebookLM/Obsidian/GitHub/Firebase…）</span></div>
+    <div class="stat"><b>1</b><span>核心抽象：Skill（技能）</span></div>
+  </div>
+
+  <nav>
+    <a href="#tldr">⭐ 一句話總結</a>
+    <a href="#concept">① 核心觀念</a>
+    <a href="#eco">② 工具生態</a>
+    <a href="#skill">③ Skill 方法論</a>
+    <a href="#flow">④ 標準工作流</a>
+    <a href="#integ">⑤ 串接整合</a>
+    <a href="#auto">⑥ 自動化進階</a>
+    <a href="#cost">⑦ 成本策略</a>
+    <a href="#apply">⑧ 對如菓的啟發</a>
+    <a href="#index">📑 逐集索引</a>
+  </nav>
+
+  <section id="tldr">
+    <h2>⭐ 一句話總結</h2>
+    <div class="box">
+      整個系列的核心主張只有一句：<b>把 AI 從「雲端聊天的生成式工具」升級成「在你本地電腦動手做事的 Agent（Claude Code / GPT-Codex）」，再把每一段重複工作打包成跨平台共用的「Skill（技能）」，用『資料夾＝專案＋設定檔記憶＋懶人包一鍵安裝＋公開 GitHub repo 分享』的標準工作流，讓知識工作者把備課、簡報、題庫、寫網頁、整理檔案等勞務交給 Agent，自己只保留選題、決策與品牌等核心價值。</b>
+    </div>
+    <p>講者反覆強調的兩條金句：①「<b>用什麼 Agent 不重要，重要的是工作流邏輯</b>」——資料統一放 Obsidian＋GitHub＋Firebase，哪家便宜好用就換哪家。②「<b>勞務給 AI、價值留給人</b>」。</p>
+  </section>
+
+  <section id="concept">
+    <h2>① 核心觀念：生成式 AI vs. Agent</h2>
+    <table>
+      <tr><th></th><th>生成式 AI（ChatGPT/Gemini 對話）</th><th>AI Agent（Claude Code / Codex）</th></tr>
+      <tr><td>資料位置</td><td>全在雲端</td><td>能讀寫你<b>本地電腦的檔案</b></td></tr>
+      <tr><td>能力</td><td>聊天、產出文字/圖</td><td>動手：改檔、跑程式、操控瀏覽器、串接萬物</td></tr>
+      <tr><td>特性</td><td>被動回應</td><td>目標導向、自主行動、迭代判斷</td></tr>
+    </table>
+    <h3>Claude 的四種型態（難度由淺到深）</h3>
+    <ol>
+      <li><b>Chat</b>：純對話＋Skills＋Connectors，強在輸出 Word/PPT/Excel/PDF/SVG，但不能讀本機檔。</li>
+      <li><b>Cowork</b>：能讀指定本機目錄、排程（scheduled）、dispatch（手機遠端接管瀏覽器）。</li>
+      <li><b>Claude Code 圖形版</b>：視覺化寫程式、串 MCP，新手主力。</li>
+      <li><b>Claude Code CLI</b>：命令列、最終極，新手別先碰。</li>
+    </ol>
+    <div class="box2">寫程式三段權限：<b>plan mode</b>（先規劃）→ <b>auto accept</b>（自動執行）→ <b>bypass permissions</b>（跳過所有確認，安裝懶人包時常用、但要小心）。</div>
+  </section>
+
+  <section id="eco">
+    <h2>② 工具生態地圖</h2>
+    <table>
+      <tr><th>工具</th><th>角色</th><th>重點</th></tr>
+      <tr><td><b>Claude Code</b></td><td>主力 Agent（成熟、較貴）</td><td>HTML 簡報強、MCP 生態完整</td></tr>
+      <tr><td><b>GPT-Codex</b></td><td>平價替代 Agent</td><td>能力相近、20 美金額度多 2–3 倍、內建瀏覽器（Computer Use）最強</td></tr>
+      <tr><td><b>Cowork</b></td><td>Claude 操控本機</td><td>整理檔案、排程、dispatch；最耗點數</td></tr>
+      <tr><td><b>Claude Design</b></td><td>視覺美化</td><td>讀既有網頁/GitHub repo → 重做 UI → Hand off 回 Claude Code 套用</td></tr>
+      <tr><td><b>GPT-Image 2</b></td><td>生圖引擎</td><td>串進 Claude 變 <code>Draw</code> skill；low 畫質約 0.3 元/張、中文不糊</td></tr>
+      <tr><td><b>NotebookLM</b></td><td>簡報/逐字稿</td><td>無官方 API，靠 nlm CLI＋MCP 模擬操控</td></tr>
+      <tr><td><b>Obsidian</b></td><td>第二大腦（Markdown）</td><td>人機共讀、跨 AI 工具通用、graph 關聯</td></tr>
+      <tr><td><b>GitHub</b></td><td>個人倉庫＋上線</td><td>放程式/Skill/筆記、GitHub Pages 一鍵上線</td></tr>
+      <tr><td><b>Firebase / Supabase</b></td><td>雲端資料庫</td><td>Supabase 有官方 MCP；Firebase 更快更大（EP09.5 補）</td></tr>
+    </table>
+  </section>
+
+  <section id="skill">
+    <h2>③ Skill（技能）方法論 — 全系列的主角</h2>
+    <ul>
+      <li><b>本質</b>：把固定、重複的 SOP 寫成一份 Markdown，Agent 遇到「觸發詞」就自動套用，不必每次重講指令。是 ChatGPT GPTs／Gemini Gem 的進階版，但強十倍（可串 API、連鎖呼叫、一次多頁）。</li>
+      <li><b>漸進式載入</b>：勾選技能後記憶體只先存「description（觸發條件）」一小段，講到關鍵字才載入完整內容 → <b>可掛十幾二十個技能而幾乎不吃 context</b>。</li>
+      <li><b>兩類技能</b>：①<b>選擇型</b>（在 Chat/雲端建、只需文字能力）②<b>檔案型</b>（在 Cowork/Code 建、需呼叫本機檔/跑 Python，無法在 Chat 用）。</li>
+      <li><b>跨平台通用</b>：Claude Code 與 GPT-Codex 認同一份 Skill 格式，互通。</li>
+      <li><b>越用越強</b>：第一版不必完美，邊用邊修，每次叫它「順便更新技能」，下次就不犯同錯。</li>
+      <li><b>自己長出來的才有價值</b>：別亂裝別人的技能（會重複、觸發混淆）；要跟同領域專業人士學再轉化套到自己場域。</li>
+      <li><b>建立工具</b>：<code>Skill Creator</code>（用來造技能的技能），會反問格式/用途/風格，產出技能＋附測試成品驗收。</li>
+      <li><b>判準</b>：凡「丟一個檔 → 中間自動跑 → 產出固定成品（不需中途審核）」的流程都適合做成 Skill；需要你逐步審核的不適合。</li>
+    </ul>
+  </section>
+
+  <section id="flow">
+    <h2>④ 標準工作流：一桌三櫃 ＋ 三大指令</h2>
+    <h3>「一桌三櫃」架構（EP10 為總綱）</h3>
+    <table>
+      <tr><th>角色</th><th>工具</th><th>用途</th></tr>
+      <tr><td>工作桌</td><td><b>Google Drive</b></td><td>工作目錄；放雲端可跨電腦接續（⚠️ 不可兩台同時編輯；要打包成 App 的專案不能放雲端硬碟）</td></tr>
+      <tr><td>櫃子①</td><td><b>GitHub</b></td><td>放網頁/程式碼/Skill，上線</td></tr>
+      <tr><td>櫃子②</td><td><b>Firebase</b></td><td>放網頁互動資料</td></tr>
+      <tr><td>櫃子③</td><td><b>Obsidian</b></td><td>放想法/決策/採坑日誌（人機共讀）</td></tr>
+    </table>
+    <h3>三大指令（自訂 Skill）</h3>
+    <ul>
+      <li><b>專案初始化</b>：新專案一句話自動建 CLAUDE.md/AGENTS.md、.gitignore、Git、連 Firebase/Obsidian。</li>
+      <li><b>開工 / 專案繼續</b>：同專案開新對話，自動讀 Obsidian 日誌＋設定檔，載入上次進度。</li>
+      <li><b>收工</b>：自動更新設定檔、寫 Obsidian 日誌、commit＋push＋部署。</li>
+    </ul>
+    <div class="box"><b>上下文（context）管理是核心痛點</b>：每輪對話會把全部內容重送給 AI，上下文爆掉就變笨又燒錢。解法：①開新對話保持乾淨 ②<code>CLAUDE.md</code>/<code>AGENTS.md</code> 寫「變動慢的藍圖」、要精簡 ③Obsidian 寫「變動快的進度日誌」 ④遵守 <b>DRY</b>（進度只記一處避免雙寫飄移）⑤善用 <code>/compact</code> 壓縮 ⑥做完一輪一定「收工」，別讓對話掛著走人。</div>
+  </section>
+
+  <section id="integ">
+    <h2>⑤ 串接整合（MCP 與懶人包）</h2>
+    <ul>
+      <li><b>懶人包模式</b>（全系列統一手法）：每集附一個 GitHub 的 <code>.md</code> 懶人包 → 右上 <b>Download raw file</b> → 拖進對話 → 開 bypass permissions 讓 Agent 自動裝。真正需要人的只有「登入、收驗證碼、貼認證碼」。</li>
+      <li><b>資料庫</b>：EP09 Supabase（有官方 MCP、免費專案閒置 7 天會停 → 用排程每週保活）→ EP09.5 Firebase（更快更大、設定較煩、地點選台灣）。</li>
+      <li><b>NotebookLM</b>：靠 <code>nlm</code> CLI＋MCP 模擬瀏覽器操控（無官方 API）；產簡報/逐字稿/資訊圖卡；輸出圖建議轉 1920×1080 JPG 才清晰。</li>
+      <li><b>Obsidian 第二大腦</b>：MCP 雙向讀寫 Vault（放 Google Drive 同步）；裝 Chrome Web Clipper 一鍵剪藏；可設每日排程自動歸檔、跑 lint 健檢知識庫缺口。</li>
+      <li><b>GPT-Image 2</b>：走 API key（最低畫質約 0.3 元/張），<b>務必關 OpenAI auto recharge 防盜刷</b>；key 只顯示一次、外洩就刪重建；日常用 low、印刷才開 High。</li>
+      <li><b>MCP 寧缺勿濫</b>：裝太多會吃光上下文，只留工作需要的。</li>
+    </ul>
+  </section>
+
+  <section id="auto">
+    <h2>⑥ 自動化進階</h2>
+    <ul>
+      <li><b>Schedule（排程）</b>：設 local 任務無人值守跑，例如「平日早上 9 點用 NotebookLM deep research 搜尋 AI 教育最新趨勢→存檔→轉 Word→生摘要」。</li>
+      <li><b>Dispatch（行動化）</b>：手機 Claude App 接管家中電腦的 Cowork，用語音在外面就能下令；安全機制是「只能傳訊請它做、不能直接操控桌面」。前提：電腦開機且 Claude 在執行。</li>
+      <li><b>Computer Use（內建瀏覽器）</b>：Agent 在背景開虛擬瀏覽器、像人一樣點網頁辦事（範例：自動下載國中會考歷屆試題）。Codex 的最強，可設白/黑名單（銀行、學校帳號設黑名單）。</li>
+      <li><b>跨 Agent 接力</b>：用 <code>handoff.md</code> 交接，Claude Code 與 Codex 各看自己的設定檔，一家額度用完無縫換另一家。</li>
+    </ul>
+  </section>
+
+  <section id="cost">
+    <h2>⑦ 成本與訂閱策略</h2>
+    <ul>
+      <li><b>別買年約</b>：AI 工具汰換太快，一致建議「一個月一個月付」，哪家有新功能就轉訂哪家。</li>
+      <li><b>平價首選 Codex</b>：20 美金/690 元額度比 Claude Code 耐用 2–3 倍；Claude Code 100 美金一般人夠用、200/3300 是工程師級。</li>
+      <li><b>Token 紀律</b>：①一次把指令講完，別一件件碎問 ②先用便宜模型萃取重點，再用聰明模型做事 ③控制上下文別爆 ④Cowork 最耗點數（模擬人操作瀏覽器）。</li>
+      <li><b>生圖省錢</b>：用 low 畫質（0.3 元/張）或走訂閱內建額度。</li>
+    </ul>
+  </section>
+
+  <section id="apply">
+    <h2>⑧ 對如菓室內設計的可遷移啟發</h2>
+    <div class="box2">影片場景是「教師備課」，但工作流邏輯可直接套用到室內設計事務所：</div>
+    <ul>
+      <li><b>報價/估價自動化</b>：把拆料、損耗率、單價查詢做成 Skill（對應你現有的報價資料庫）——丟坪數與施作範圍，自動產出報價單。</li>
+      <li><b>HTML 報告/簡報</b>：用 Claude Code 生客戶提案、進度報告、法規提醒的 HTML（你已在用），可再串 Image 2 生示意圖、打包成 Skill 重用。</li>
+      <li><b>一桌三櫃用於案場管理</b>：每個案場＝一個專案資料夾，GitHub 存文件、Obsidian 存採坑/決策日誌、設定檔記住案場脈絡——對應你的「案場 Wiki」構想。</li>
+      <li><b>知識庫自動歸檔</b>：法規/工法/報價資料庫可用 Obsidian＋排程自動消化新資料、跑 lint 健檢（正是你 data/ 知識庫在做的）。</li>
+      <li><b>建案追蹤</b>：用 Computer Use 自動巡 591/實價登錄抓新建案資料（對應建案追蹤工作流）。</li>
+      <li><b>成本提醒</b>：簡單任務（讀資料、整檔）用平價模型/Codex；複雜判斷再用主力——與你「簡單任務委派省成本」的原則一致。</li>
+    </ul>
+  </section>
+
+  <section id="index">
+    <h2>📑 逐集索引（點標題看原片）</h2>
+
+    <h3>🟣 Claude 基本功系列（EP01–EP13）</h3>
+    <table>
+      <tr><th>EP</th><th>標題（連結）</th><th>一句重點</th></tr>
+      <tr><td>01</td><td><a class="vid" href="https://www.youtube.com/watch?v=luRFvHW0SF8">一次看懂 Claude 四種型態</a></td><td>Chat→Cowork→Code→CLI 由淺入深</td></tr>
+      <tr><td>02</td><td><a class="vid" href="https://www.youtube.com/watch?v=u3FvQCm5CO4">搞懂何時該用 Skills</a></td><td>選擇型 vs 檔案型；觸發詞＋漸進載入</td></tr>
+      <tr><td>03</td><td><a class="vid" href="https://www.youtube.com/watch?v=YsUITwEXUnY">手把手安裝 Claude 串接 NotebookLM</a></td><td>nlm CLT＋MCP 模擬操控</td></tr>
+      <tr><td>04</td><td><a class="vid" href="https://www.youtube.com/watch?v=hr6pgjEUFj4">NotebookLM 進階：自動化/定時/行動化</a></td><td>流程→Skill、schedule、dispatch、同步 Obsidian/GitHub</td></tr>
+      <tr><td>05</td><td><a class="vid" href="https://www.youtube.com/watch?v=4jnEiZJSEf0">建立你的個人倉庫_GitHub 懶人包與上線</a></td><td>GitHub CLI＋一鍵 push 上線</td></tr>
+      <tr><td>06</td><td><a class="vid" href="https://www.youtube.com/watch?v=e6oMbuP3D2Q">Claude+NotebookLM+GitHub 教學駕駛艙</a></td><td>單頁整合網站、影片走 YouTube 嵌入省容量</td></tr>
+      <tr><td>07</td><td><a class="vid" href="https://www.youtube.com/watch?v=XrcQrD-Lf04">5 分鐘 Claude 串接 Obsidian 第二大腦</a></td><td>MCP 雙向讀寫 Vault、裝完必重啟測連線</td></tr>
+      <tr><td>08</td><td><a class="vid" href="https://www.youtube.com/watch?v=b21TUOL1JdI">用 Obsidian 打造 AI 筆記流</a></td><td>原始資料優先、AI 只動衍生層、每日排程整理＋lint</td></tr>
+      <tr><td>09</td><td><a class="vid" href="https://www.youtube.com/watch?v=aRpZL-CyS7k">免費 Supabase 串起你的資料庫</a></td><td>官方 MCP、自然語言操控、每週保活防停用</td></tr>
+      <tr><td>09.5</td><td><a class="vid" href="https://www.youtube.com/watch?v=EBwFeyTvcR8">5 分鐘 Claude 串接 Firebase</a></td><td>更快更大、地點選台灣、CLI login 一次</td></tr>
+      <tr><td>10</td><td><a class="vid" href="https://www.youtube.com/watch?v=-wb0QKHcyds">新手從零開始你的專案（一桌三櫃法）</a></td><td>★總綱：Google Drive＋GitHub/Firebase/Obsidian＋上下文管理＋去識別化</td></tr>
+      <tr><td>11</td><td><a class="vid" href="https://www.youtube.com/watch?v=JqoZH5__gsk">把 GPT-Image 2.0 裝進 Claude</a></td><td>Draw skill；關 auto recharge 防盜刷；low 畫質 0.3 元/張</td></tr>
+      <tr><td>12</td><td><a class="vid" href="https://www.youtube.com/watch?v=dPA_S5PD7lU">Claude+Image 2 三大題庫教材</a></td><td>三種帶圖題庫＋三種簡報；自然語言生圖近 100% 成功</td></tr>
+      <tr><td>13</td><td><a class="vid" href="https://www.youtube.com/watch?v=3fCXzantTvI">用 Claude Design 美化你的工具</a></td><td>Prototype 美化→Hand off 回 Claude Code 部署</td></tr>
+    </table>
+
+    <h3>🔵 GPT-Codex 基本功系列（EP01–EP04）</h3>
+    <table>
+      <tr><th>EP</th><th>標題（連結）</th><th>一句重點</th></tr>
+      <tr><td>01</td><td><a class="vid" href="https://www.youtube.com/watch?v=0IKrl7nNIM0">十分鐘上手：安裝到專案初始化</a></td><td>GPT 帳號登入、設沙箱、AGENTS.md、瀏覽器設黑白名單</td></tr>
+      <tr><td>02</td><td><a class="vid" href="https://www.youtube.com/watch?v=5FM_O66g2Ng">初學者必裝外掛程式跟技能</a></td><td>懶人包一鍵裝；瀏覽器/Office/GitHub/生圖；打包會考分析 Skill</td></tr>
+      <tr><td>03</td><td><a class="vid" href="https://www.youtube.com/watch?v=VEbBbFubCZ8">為 Agent 裝上第二大腦與程式倉庫</a></td><td>接 Obsidian＋GitHub、全域跨專案可用</td></tr>
+      <tr><td>04</td><td><a class="vid" href="https://www.youtube.com/watch?v=BN40JSi1EBk">串接資料庫、初始化你的專案</a></td><td>接 Firebase＋建「初始化/開工/收工」三模式</td></tr>
+    </table>
+
+    <h3>🟢 AI Agent 基本功 / 單題與應用直播</h3>
+    <table>
+      <tr><th>標題（連結）</th><th>一句重點</th></tr>
+      <tr><td><a class="vid" href="https://www.youtube.com/watch?v=3s2Q1nViZ1w">AI Agent 基本功 EP01：用 Agent 來學習 Agent</a></td><td>把頻道字幕當知識庫、Agent 記憶機制、repo 一鍵複製工作流</td></tr>
+      <tr><td><a class="vid" href="https://www.youtube.com/watch?v=YpJQ1JNOqVg">一次搞懂 AI 代理人的三件事</a></td><td>本地端執行／串接萬物／擴展場景；N8N 會被 Skill 淘汰</td></tr>
+      <tr><td><a class="vid" href="https://www.youtube.com/watch?v=n70bPQ7quPQ">長出來的技能(skills)才是你的技能</a></td><td>別亂裝技能、自己長出來的最有價值；轉字幕 Skill（Groq Whisper）</td></tr>
+      <tr><td><a class="vid" href="https://www.youtube.com/watch?v=IZ99PuM39ng">簡報最終解答：六個簡報自動化技能模組</a></td><td>三種簡報類型選型；Office 內裝 Claude 外掛逐頁改</td></tr>
+      <tr><td><a class="vid" href="https://www.youtube.com/watch?v=ZNdaQJOu8AU">教學簡報的完全體：HTML 簡報</a></td><td>HTML 給人看、Markdown 給 AI 看；可嵌互動串 Firebase</td></tr>
+      <tr><td><a class="vid" href="https://www.youtube.com/watch?v=TU_Upg_whtk">用 AI Agent 自動剪輯教學影片＋Skills 懶人包</a></td><td>auto-editor 依音量跳剪、Whisper 上字幕、打包成剪片 Skill</td></tr>
+      <tr><td><a class="vid" href="https://www.youtube.com/watch?v=EnX8PGP1lNM">用 AI Agent 幫助寫年度領域課程計畫</a></td><td>範本＋教材同資料夾→自動套填另存（行政套表）</td></tr>
+      <tr><td><a class="vid" href="https://www.youtube.com/watch?v=S4B6d85H0JA">數學老師都驚呆！AI 備課用 Skill 大放送</a></td><td>認知科學簡報 Skill、Python 畫 SVG 幾何圖、歷屆題 OCR 重組</td></tr>
+      <tr><td><a class="vid" href="https://www.youtube.com/watch?v=64O1LSpGJYI">Claude Dispatch 取代遠端桌面</a></td><td>手機遠端「請」家中電腦工作，穩定安全</td></tr>
+      <tr><td><a class="vid" href="https://www.youtube.com/watch?v=JXexdAckn38">Claude Skill Creator 攻略</a></td><td>用造技能的技能做專屬 Skill；description 別寫太像免誤觸發</td></tr>
+      <tr><td><a class="vid" href="https://www.youtube.com/watch?v=X7LPU5q8mn4">2,000 個檔案瞬間整齊：Claude Cowork 全攻略</a></td><td>一句話整理 2261 檔、刪重複釋放 35G、刪前必確認</td></tr>
+      <tr><td><a class="vid" href="https://www.youtube.com/watch?v=laSfvJmD5nc">Claude Code Desktop 整合語音輸入</a></td><td>Typeless 語音下指令取代打字、固定資料夾＋session 紀律</td></tr>
+      <tr><td><a class="vid" href="https://www.youtube.com/watch?v=RZMHdYar_DM">Claude Design 的威力：軍艦棋</a></td><td>指向 GitHub repo 一鍵美化→Hand off 套用（片段示範）</td></tr>
+    </table>
+    <p class="note" style="font-size:.82rem;color:var(--mut);">註：另有一部 <code>8QzfB8_LcH0</code>（AI Agent 基本功 EP01）為重複上傳且無字幕，未納入內容研讀。</p>
+  </section>
+
+  <footer>
+    本報告由賈維斯彙整自 3 個 YouTube 播放清單（教師向頻道「三師爸／Sensebar」）之公開影片字幕，6 路 subagent 平行抓取＋深度摘要，2026-06-17。內容為教學重點整理，實際操作請以原影片與各工具官方文件為準。
+  </footer>
+</main>
+</body>
+</html>
